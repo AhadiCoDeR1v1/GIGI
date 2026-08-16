@@ -1,0 +1,13 @@
+# Project GIGI Dependencies
+# Assignment FL-07 / Capstone MVP
+
+# LLM Gateway & Universal Function Calling (Gemini, Claude, Ollama, OpenAI)
+litellm>=1.40.0
+pydantic>=2.7.0
+python-dotenv>=1.0.1
+
+# OS Telemetry & Process Management (Linux Mint / POSIX Toolkit)
+psutil>=5.9.8
+
+# Terminal Formatting & Real-time Visuals
+rich>=13.7.1
