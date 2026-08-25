@@ -163,7 +163,13 @@ class GigiDesktopHud:
         # IPC Server & Telemetry
         self._start_ipc_server()
         self._poll_telemetry_thread()
-        self._start_keyboard_listener()
+        # NOTE: the global pynput keyboard listener (_start_keyboard_listener)
+        # is intentionally not started. It captured every keystroke on the
+        # whole system (not just this window) and manually inserted
+        # characters into the entry, which both fought with Tk's normal text
+        # entry once focus actually works and duplicated Enter-to-send.
+        # focus_force() above is the real fix for keyboard input on this
+        # overrideredirect window.
 
         # Immediate focus
         self.root.after(150, self.claim_keyboard_focus)
@@ -794,7 +800,12 @@ class GigiDesktopHud:
         try:
             self.is_chat_active = True
             self.root.lift()
-            self.entry.focus_set()
+            # NOTE: overrideredirect windows are unmanaged by the WM, so they
+            # never receive the FocusIn event that focus_set() waits for.
+            # focus_force() makes Tk grab focus immediately instead of waiting
+            # for a WM handshake that will never come.
+            self.root.focus_force()
+            self.entry.focus_force()
             wid = self.root.winfo_id()
             if wid:
                 set_x11_input_focus(wid)
