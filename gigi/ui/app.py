@@ -1,30 +1,60 @@
 """
 Project GIGI: Master Desktop Application Entrypoint.
-Launches the native frameless, translucent Always-On-Top Linux Mint Desktop Assistant,
-or falls back to browser HUD if running without an X11/Wayland display server.
+Launches the standalone Gen-Z Jarvis Cyberpunk Desktop HUD,
+providing full animated Arc Reactor, Hardware Telemetry Gauges,
+Tool Execution Protocol Chips, and 100% responsive typing.
 """
 
 import os
 import sys
-from gigi.ui.overlay import launch_overlay
+import time
+import subprocess
+import shutil
+import webbrowser
+from gigi.ui.overlay import start_backend_daemon, launch_overlay, is_backend_live
+from gigi.config import API_PORT
+
+def launch_standalone_app():
+    """Launches GIGI in standalone Next-Gen Jarvis Desktop App mode."""
+    start_backend_daemon()
+    
+    # Wait up to 3 seconds for backend to become active
+    for _ in range(30):
+        if is_backend_live(API_PORT):
+            break
+        time.sleep(0.1)
+
+    url = f"http://127.0.0.1:{API_PORT}/ui"
+    chrome_bin = shutil.which("google-chrome") or shutil.which("chromium-browser") or shutil.which("chromium")
+    
+    if chrome_bin:
+        args = [
+            chrome_bin,
+            f"--app={url}",
+            "--window-size=500,740",
+            "--window-position=840,30",
+            "--user-data-dir=/tmp/gigi_app_profile",
+            "--no-first-run",
+            "--no-default-browser-check"
+        ]
+        try:
+            subprocess.Popen(args, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+            return
+        except Exception:
+            pass
+
+    # Fallback to default browser
+    webbrowser.open(url)
 
 def main():
-    """Master entrypoint: boots backend daemon and launches native floating assistant."""
     print("\n" + "="*60)
-    print(" ⚡ PROJECT GIGI // NATIVE DESKTOP ASSISTANT")
+    print(" ⚡ PROJECT GIGI // NEXT-GEN JARVIS DESKTOP ASSISTANT")
     print("="*60)
-    print("📌 Mode: Frameless Translucent Always-On-Top Glass")
-    print("📌 Position: Docked at Bottom-Right Corner of Linux Mint")
-    print("📌 Features: Draggable Header, Live Telemetry, Guardrails & Chat")
+    print("📌 Mode: Gen-Z Standalone Cyberpunk Jarvis HUD")
+    print("📌 Features: Live Arc Reactor, Audio Visualizer, Hardware Telemetry & Chat")
     print("="*60 + "\n")
     
-    try:
-        launch_overlay()
-    except Exception as e:
-        print(f"[*] Native display notice: {e}")
-        print("[*] Launching Web interface at http://localhost:8000/ ...")
-        import webbrowser
-        webbrowser.open("http://localhost:8000/")
+    launch_standalone_app()
 
 if __name__ == "__main__":
     main()
