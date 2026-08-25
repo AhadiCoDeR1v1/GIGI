@@ -1,14 +1,17 @@
 """
 Project GIGI: Next-Gen Desktop Application Launcher.
-Launches the Iron Man JARVIS Holographic HUD in a dedicated high-DPI desktop application window,
-with automatic backend server initialization and multi-tier GUI fallbacks.
+Launches the Iron Man JARVIS Holographic HUD as a dedicated desktop application window,
+with automatic backend daemon initialization and zero-crash browser app window fallbacks.
 """
 
 import sys
 import time
-import threading
+import os
+import shutil
+import subprocess
 import socket
 import webbrowser
+import threading
 import uvicorn
 
 from gigi.config import API_HOST, API_PORT
@@ -23,74 +26,90 @@ def is_port_in_use(port: int, host: str = "127.0.0.1") -> bool:
 def start_server_background():
     """Runs uvicorn backend in background thread if not already running."""
     if not is_port_in_use(API_PORT, API_HOST):
-        print("⚡ Starting GIGI Background Server Daemon...")
+        print("⚡ [1/2] Initializing GIGI Backend Daemon & SQLite Engine...")
         config = uvicorn.Config(app=app, host=API_HOST, port=API_PORT, log_level="warning")
         server = uvicorn.Server(config)
         t = threading.Thread(target=server.run, daemon=True)
         t.start()
         time.sleep(1.2)
+    else:
+        print("⚡ [1/2] GIGI Backend Server already active on port 8000.")
 
-def launch_pywebview(url: str) -> bool:
-    """Tier 1: Attempts launching with pywebview."""
-    try:
-        import webview
-        window = webview.create_window(
-            title="⚡ Project GIGI // JARVIS Neural Interface",
-            url=url,
-            width=1280,
-            height=820,
-            resizable=True,
-            background_color="#030712"
-        )
-        webview.start(gui="qt")
-        return True
-    except Exception as e:
-        print(f"[*] Note: pywebview window unavailable ({e}). Trying native PyQt6...")
-        return False
+def launch_standalone_app_window(url: str) -> bool:
+    """
+    Attempts launching a standalone, frameless desktop app window
+    via Chrome/Chromium/Brave/Edge '--app' mode (zero browser tabs or URL bars).
+    """
+    browser_candidates = [
+        "google-chrome",
+        "google-chrome-stable",
+        "chromium-browser",
+        "chromium",
+        "brave-browser",
+        "microsoft-edge",
+        "vivaldi"
+    ]
+    
+    for b in browser_candidates:
+        bin_path = shutil.which(b)
+        if bin_path:
+            try:
+                print(f"⚡ [2/2] Launching dedicated Desktop App Window via {b}...")
+                subprocess.Popen(
+                    [bin_path, f"--app={url}", "--window-size=1280,820"],
+                    stdout=subprocess.DEVNULL,
+                    stderr=subprocess.DEVNULL,
+                    start_new_session=True
+                )
+                return True
+            except Exception:
+                continue
+    return False
 
-def launch_pyqt6_webengine(url: str) -> bool:
-    """Tier 2: Attempts launching direct PyQt6 QWebEngineView window."""
-    try:
-        from PyQt6.QtCore import QUrl
-        from PyQt6.QtWidgets import QApplication, QMainWindow
-        from PyQt6.QtWebEngineWidgets import QWebEngineView
+def launch_system_browser(url: str) -> bool:
+    """Launches the default system desktop browser (Firefox/Chrome/XDG)."""
+    print(f"⚡ [2/2] Opening JARVIS Neural Interface in desktop browser ({url})...")
+    
+    # Try xdg-open first on Linux
+    if shutil.which("xdg-open"):
+        try:
+            subprocess.Popen(
+                ["xdg-open", url],
+                stdout=subprocess.DEVNULL,
+                stderr=subprocess.DEVNULL,
+                start_new_session=True
+            )
+            return True
+        except Exception:
+            pass
 
-        qt_app = QApplication(sys.argv)
-        qt_app.setApplicationName("Project GIGI // JARVIS")
-
-        window = QMainWindow()
-        window.setWindowTitle("⚡ Project GIGI // JARVIS Neural Interface")
-        window.resize(1280, 820)
-
-        view = QWebEngineView()
-        view.setUrl(QUrl(url))
-        window.setCentralWidget(view)
-        window.show()
-
-        qt_app.exec()
-        return True
-    except Exception as e:
-        print(f"[*] Note: PyQt6 direct engine unavailable ({e}). Falling back to browser HUD...")
-        return False
+    # Fallback to python standard webbrowser
+    return webbrowser.open(url)
 
 def main():
-    """Master entrypoint: Starts server and launches HUD interface."""
-    start_server_background()
+    """Master entrypoint: Boots daemon, opens JARVIS HUD, and maintains session."""
     url = f"http://localhost:{API_PORT}/"
+    print("\n========================================================")
+    print(" ⚡ PROJECT GIGI // JARVIS NEURAL OS INTERFACE v1.0")
+    print("========================================================")
     
-    print(f"⚡ Launching GIGI // JARVIS Neural OS Interface ({url})...")
-    
-    # Try Tier 1: pywebview
-    if launch_pywebview(url):
-        return
+    start_server_background()
 
-    # Try Tier 2: Native PyQt6 WebEngine
-    if launch_pyqt6_webengine(url):
-        return
+    # Launch desktop app window
+    if not launch_standalone_app_window(url):
+        launch_system_browser(url)
 
-    # Tier 3: Seamless Desktop Browser Window
-    print(f"🚀 Opening Full-Screen JARVIS HUD in your default browser: {url}")
-    webbrowser.open(url)
+    print("\n✅ JARVIS Interface is LIVE!")
+    print(f"👉 Web HUD: {url}")
+    print(f"👉 Swagger API Docs: {url}docs")
+    print("\n[Press CTRL+C in this terminal to stop GIGI]\n")
+
+    try:
+        while True:
+            time.sleep(1)
+    except KeyboardInterrupt:
+        print("\n⚡ Shutting down GIGI Systems... Good day, Commander.")
+        sys.exit(0)
 
 if __name__ == "__main__":
     main()
