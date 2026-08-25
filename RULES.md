@@ -22,3 +22,5 @@
    - All tools, databases, and dependencies must run on $0 cost / free-tier / local tools.
 4. **Automated Verification**:
    - Every stage must maintain a 100% passing test suite (`pytest -v`).
+5. **Mandatory End-to-End Runtime Verification**:
+   - Every build, UI change, or bugfix must be executed and strictly verified end-to-end at runtime after building before presenting to the user, ensuring what the user receives is a fully functional, tested, and reliable product.
