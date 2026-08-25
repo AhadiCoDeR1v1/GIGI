@@ -35,10 +35,22 @@ import logging
 warnings.filterwarnings("ignore")
 logging.getLogger("LiteLLM").setLevel(logging.ERROR)
 
-import litellm
-litellm.telemetry = False
-litellm.suppress_debug_info = True
-litellm.set_verbose = False
+try:
+    import litellm
+    litellm.telemetry = False
+    litellm.suppress_debug_info = True
+    litellm.set_verbose = False
+except ImportError:
+    pass
 
+# Database & Storage Configuration
+DB_PATH = os.getenv("GIGI_DB_PATH", str(Path(__file__).resolve().parent.parent / "gigi.db"))
+DATABASE_URL = os.getenv("DATABASE_URL", f"sqlite:///{DB_PATH}")
 
+# API Server Configuration
+API_HOST = os.getenv("GIGI_API_HOST", "0.0.0.0")
+API_PORT = int(os.getenv("GIGI_API_PORT", "8000"))
 
+# Report Output Directory
+REPORTS_DIR = Path(__file__).resolve().parent.parent / "reports_output"
+REPORTS_DIR.mkdir(parents=True, exist_ok=True)

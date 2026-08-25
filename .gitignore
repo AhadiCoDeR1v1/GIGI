@@ -34,3 +34,12 @@ build/
 dist/
 *.egg-info/
 scratch/
+
+# Database Files
+*.db
+*.sqlite
+*.sqlite3
+gigi.db
+
+# Generated PDF Reports
+reports_output/

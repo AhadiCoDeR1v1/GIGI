@@ -9,13 +9,15 @@ from pydantic import ValidationError
 from gigi.tools.base import BaseTool
 from gigi.tools.telemetry import SystemTelemetryTool
 from gigi.tools.app_launcher import AppLauncherTool
+from gigi.tools.pdf_report import GeneratePdfReportTool
 
 class ToolRegistry:
     def __init__(self):
         self._tools: Dict[str, BaseTool] = {}
-        # Register default native tools from FL-06 spec
+        # Register default native tools from FL-06 spec & Capstone additions
         self.register(SystemTelemetryTool())
         self.register(AppLauncherTool())
+        self.register(GeneratePdfReportTool())
 
     def register(self, tool: BaseTool) -> None:
         self._tools[tool.name] = tool

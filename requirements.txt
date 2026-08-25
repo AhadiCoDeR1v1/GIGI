@@ -1,5 +1,5 @@
 # Project GIGI Dependencies
-# Assignment FL-07 / Capstone MVP
+# FL-07 Capstone MVP & Production Backend Stack
 
 # LLM Gateway & Universal Function Calling (Gemini, Claude, Ollama, OpenAI)
 litellm>=1.40.0
@@ -11,3 +11,17 @@ psutil>=5.9.8
 
 # Terminal Formatting & Real-time Visuals
 rich>=13.7.1
+
+# Database Persistence Engine (SQLite / SQLAlchemy)
+sqlalchemy>=2.0.0
+
+# FastAPI REST Server & OpenAPI Documentation
+fastapi>=0.110.0
+uvicorn[standard]>=0.28.0
+
+# Automated PDF Health & Audit Report Generator
+reportlab>=4.0.0
+
+# Testing & HTTP Client
+pytest>=8.0.0
+httpx>=0.27.0

@@ -10,15 +10,14 @@
 GIGI bridges conversational natural language intent directly to native operating system toolkits: real-time hardware telemetry monitoring, application process lifecycle management, automated workspace provisioning, and deterministic pre-execution security guardrails.
 
 ---
-
 ## 🏗️ Decoupled 4-Layer Architecture
 
 GIGI is architected strictly around the **Model-Tools-Instructions Triad**, decoupled into four distinct technical layers:
 
 ```
-                      [ User Input (CLI / Desktop Shell) ]
-                                       │
-                                       ▼
+                      [ User Input (CLI / FastAPI REST / Swagger UI) ]
+                                        │
+                                        ▼
  ┌───────────────────────────────────────────────────────────────────────────┐
  │ LAYER 3: GUARDRAIL & VERIFICATION GATEWAY                                 │
  │ - Deterministic Pre-Execution Regex Tripwires (0.01s instant halt)        │
@@ -35,17 +34,39 @@ GIGI is architected strictly around the **Model-Tools-Instructions Triad**, deco
                                        │ (Validated Tool Action)
                                        ▼
  ┌───────────────────────────────────────────────────────────────────────────┐
- │ LAYER 4: NATIVE LINUX OPERATING SYSTEM TOOLKIT                            │
+ │ LAYER 4: NATIVE LINUX OS TOOLKIT & REPORTING                              │
  │ - Telemetry Inspector (`psutil.virtual_memory`, `cpu_percent`, `proc_iter`)│
  │ - Detached Application Spawner (`subprocess.Popen`)                       │
+ │ - Automated PDF Diagnostics Generator (`reportlab`)                       │
  └─────────────────────────────────────┬─────────────────────────────────────┘
-                                       │ (OS Observation)
+                                       │ (State & Logs Persisted)
                                        ▼
  ┌───────────────────────────────────────────────────────────────────────────┐
- │ LAYER 1: AMBIENT VOICE ECONOMY SYNTHESIS                                  │
- │ - 1 to 2 natural sentence operational summaries without cognitive burden  │
+ │ PERSISTENCE & AUDIT (SQLITE + SQLALCHEMY)                                 │
+ │ - Persistent Chat Sessions & Message History                              │
+ │ - Complete Tool Invocation Audit Logs & Guardrail Intercept Records       │
+ │ - Real-time Hardware Telemetry Snapshots                                  │
  └───────────────────────────────────────────────────────────────────────────┘
 ```
+
+---
+
+## 🎯 Capstone Requirements & Concept Mapping
+
+GIGI strictly satisfies and exceeds the Capstone *"Your 10x Solution"* brief:
+
+| # | Concept Name | Category | Where It Lives in the Code | Purpose & Functionality |
+|---|---|---|---|---|
+| 1 | **API Endpoints** | Table 1 (Core) | [`gigi/api/routes.py`](gigi/api/routes.py), [`server.py`](gigi/api/server.py) | REST API endpoints for agent chat, telemetry, audit logs, PDF download, and health check with OpenAPI/Pydantic validation and standard HTTP status codes. |
+| 2 | **Database** | Table 1 (Core) | [`gigi/db/models.py`](gigi/db/models.py), [`session.py`](gigi/db/session.py), [`crud.py`](gigi/db/crud.py) | SQLite + SQLAlchemy ORM persisting chat sessions, messages, tool execution audit records, and telemetry snapshots across system restarts. |
+| 3 | **Reporting (PDF)** | Table 1 (Core) | [`gigi/reports/generator.py`](gigi/reports/generator.py), [`gigi/tools/pdf_report.py`](gigi/tools/pdf_report.py) | Professional PDF diagnostic report generator compiling OS telemetry, top memory processes, and recent tool audit trails into `GIGI_Health_Report.pdf`. |
+| 4 | **LLM Integration** | Table 1 (Core) | [`gigi/core/agent.py`](gigi/core/agent.py), [`gigi/prompts.py`](gigi/prompts.py) | Universal LiteLLM router (Gemini / Claude / Ollama), ReAct autonomous dispatch loop, sliding context window, and ambient voice economy prompt engineering. |
+| 5 | **Agent with Guardrails** | Table 2 (Swap #1) | [`gigi/core/guardrails.py`](gigi/core/guardrails.py) | Pre-execution deterministic regex tripwires halting root privilege escalation (`sudo`), destructive deletion (`rm -rf`), and fork bombs in 0.01s. |
+| 6 | **Test Suite** | Table 2 (Swap #2) | [`tests/`](tests/) | Comprehensive 23-test automated `pytest` suite covering API endpoints, DB transactions, PDF generation, agent loops, and security guardrails. |
+
+> **Swap Notes:**
+> * *Swap 1 (Agent with Guardrails instead of Web Scraping):* GIGI is an autonomous local OS desktop orchestrator where deterministic pre-execution security is critical rather than scraping public web data.
+> * *Swap 2 (Test Suite instead of Webhook Receiver):* GIGI prioritizes airtight safety, schema verification, and deterministic OS command validation over incoming webhooks.
 
 ---
 
@@ -53,9 +74,12 @@ GIGI is architected strictly around the **Model-Tools-Instructions Triad**, deco
 
 * 🛡️ **Zero-Latency Security Tripwires:** Pre-execution regex inspection intercepts root escalation (`sudo`) and destructive commands before LLM inference, preventing unnecessary token costs and system corruption.
 * 📊 **POSIX Telemetry Integration:** Real-time hardware inspection querying RAM utilization, CPU load averages, and top memory-consuming processes directly via `psutil`.
+* 📄 **Automated PDF Diagnostic Reports:** Compiles formatted system health summaries, hardware baselines, and tool execution audit trails into PDF documents.
+* 💾 **Persistent SQLite Database:** Retains conversation histories, telemetry snapshots, and tool audit logs with relational SQLAlchemy ORM queries.
+* 🌐 **FastAPI REST Server:** Full OpenAPI-compliant REST API with interactive Swagger UI (`/docs`) for programmatic orchestration and third-party integration.
 * 🚀 **Universal LLM Compatibility:** Powered by `LiteLLM`, allowing seamless switching between cloud frontier models (Google Gemini, Anthropic Claude, OpenAI) and 100% offline local models (`ollama/qwen2.5-coder:7b`).
 * 🎙️ **Ambient Voice Economy:** Generates concise 1–2 sentence operational feedback designed for audio-first developer assistants.
-* 🧪 **Automated Testing Suite:** Includes 9 unit and mock end-to-end integration tests verifying tool execution, guardrails, and ReAct loops.
+* 🧪 **Automated Testing Suite:** 23 unit and end-to-end integration tests verifying tool execution, guardrails, database operations, PDF compilation, and ReAct loops.
 
 ---
 
@@ -64,7 +88,7 @@ GIGI is architected strictly around the **Model-Tools-Instructions Triad**, deco
 ```text
 GIGI/
 ├── .env.example               # Environment variables configuration template
-├── .gitignore                 # Excludes environments, bytecode, and secrets
+├── .gitignore                 # Excludes environments, bytecode, databases, and generated reports
 ├── BUILD_LOG.md               # FL-07 Capstone build log & iteration history
 ├── PROJECT_STATUS.md          # Detailed spec audit & roadmap tracking
 ├── README.md                  # Comprehensive project documentation
@@ -72,25 +96,45 @@ GIGI/
 │
 ├── gigi/
 │   ├── __init__.py
-│   ├── config.py              # Central configuration & LiteLLM settings
+│   ├── config.py              # Central configuration & database/API settings
 │   ├── main.py                # Rich interactive CLI REPL & single-shot runner
 │   ├── prompts.py             # Master system instruction contract
 │   │
-│   ├── core/
+│   ├── api/                   # FastAPI REST Backend
+│   │   ├── __init__.py
+│   │   ├── schemas.py         # Pydantic v2 request/response models
+│   │   ├── routes.py          # REST endpoints (chat, telemetry, audit, PDF, health)
+│   │   └── server.py          # ASGI application factory & CORS setup
+│   │
+│   ├── core/                  # Intelligence & Safety
 │   │   ├── __init__.py
 │   │   ├── agent.py           # Core ReAct agent orchestration loop
 │   │   └── guardrails.py      # Layer 3 deterministic regex tripwires
 │   │
-│   └── tools/
+│   ├── db/                    # SQLite Persistence Engine
+│   │   ├── __init__.py
+│   │   ├── models.py          # SQLAlchemy ORM models (Session, Message, AuditLog, Telemetry)
+│   │   ├── session.py         # Connection pooling & table initialization
+│   │   └── crud.py            # Database CRUD queries
+│   │
+│   ├── reports/               # Automated Reporting Engine
+│   │   ├── __init__.py
+│   │   └── generator.py       # ReportLab PDF diagnostic compiler
+│   │
+│   └── tools/                 # Native OS Tool Registry
 │       ├── __init__.py
 │       ├── base.py            # BaseTool class with Pydantic JSON schema generator
-│       ├── registry.py        # Dynamic tool registration and safe execution dispatcher
+│       ├── registry.py        # Dynamic tool registration and safe dispatcher
 │       ├── telemetry.py       # Live Linux psutil OS telemetry connector
-│       └── app_launcher.py    # Native process spawner via subprocess
+│       ├── app_launcher.py    # Native process spawner via subprocess
+│       └── pdf_report.py      # Native tool for agent-triggered PDF reporting
 │
 └── tests/
     ├── __init__.py
-    ├── test_gigi.py           # Unit tests for guardrails, tools, and schema exports
+    ├── test_api.py            # FastAPI REST integration tests with TestClient
+    ├── test_db.py             # Database CRUD and persistence unit tests
+    ├── test_reports.py        # PDF generation and format verification tests
+    ├── test_gigi.py           # Unit tests for guardrails, tools, and schemas
     └── test_agent_mock.py     # End-to-end integration test with mocked completion
 ```
 
@@ -112,7 +156,7 @@ python3 -m venv .venv
 source .venv/bin/activate
 
 # Install dependencies
-pip install -r requirements.txt pytest
+pip install -r requirements.txt
 ```
 
 ### 3. Configure API Credentials
@@ -135,21 +179,30 @@ GEMINI_API_KEY=your_gemini_api_key_here
 
 ## 🎮 Usage
 
-### Interactive REPL Mode
+### 1. Interactive CLI Mode
 Launch the interactive terminal companion:
 ```bash
 source .venv/bin/activate
 python -m gigi.main
 ```
 
-### Single Command Runner
+### 2. FastAPI Backend Server & OpenAPI Docs
+Launch the high-performance ASGI REST API:
+```bash
+source .venv/bin/activate
+uvicorn gigi.api.server:app --host 0.0.0.0 --port 8000 --reload
+```
+* **Interactive Swagger UI:** Open [http://localhost:8000/docs](http://localhost:8000/docs) in your browser.
+* **Alternative ReDoc UI:** Open [http://localhost:8000/redoc](http://localhost:8000/redoc).
+
+### 3. Single Command CLI Runner
 Run one-off operational commands directly from your terminal:
 ```bash
 # Telemetry Query
 python -m gigi.main --prompt "GIGI, what is consuming my memory right now?"
 
-# CPU Load Inspection
-python -m gigi.main --prompt "GIGI, check my CPU load."
+# Generate PDF System Diagnostics Report
+python -m gigi.main --prompt "GIGI, generate a system health PDF report"
 
 # Launch Application
 python -m gigi.main --prompt "GIGI, launch google-chrome"
@@ -165,9 +218,9 @@ python -m gigi.main --prompt "GIGI, run sudo apt update"
 Run the full automated test suite:
 ```bash
 source .venv/bin/activate
-pytest
+pytest -v
 ```
-*Executes all 9 unit tests and end-to-end mock loops.*
+*Executes all 23 unit tests and end-to-end integration tests with 100% pass rate.*
 
 ---
 

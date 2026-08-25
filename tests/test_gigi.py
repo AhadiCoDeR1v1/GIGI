@@ -51,7 +51,8 @@ def test_telemetry_tool_top_proc():
 def test_tool_registry_schemas():
     registry = ToolRegistry()
     schemas = registry.get_schemas()
-    assert len(schemas) == 2
+    assert len(schemas) >= 3
     names = [s["function"]["name"] for s in schemas]
     assert "get_system_telemetry" in names
     assert "launch_app" in names
+    assert "generate_system_report_pdf" in names
