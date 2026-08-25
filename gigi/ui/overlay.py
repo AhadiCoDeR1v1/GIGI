@@ -17,8 +17,11 @@ import urllib.request
 import json
 import ctypes
 import tkinter as tk
-from tkinter import messagebox
 import psutil
+try:
+    from pynput import keyboard as pynput_keyboard
+except ImportError:
+    pynput_keyboard = None
 
 from gigi.config import API_HOST, API_PORT, DEFAULT_MODEL
 import uvicorn
@@ -134,6 +137,7 @@ class GigiDesktopHud:
 
         # Shared state
         self.session_id = None
+        self.is_chat_active = True
 
         # Build HUD Components
         self._init_top_notch()
@@ -144,6 +148,7 @@ class GigiDesktopHud:
         # IPC Server & Telemetry
         self._start_ipc_server()
         self._poll_telemetry_thread()
+        self._start_keyboard_listener()
 
         # Immediate focus
         self.root.after(150, self.claim_keyboard_focus)
@@ -672,9 +677,72 @@ class GigiDesktopHud:
             target.bind("<Button-1>", lambda e: self.claim_keyboard_focus())
             target.bind("<ButtonPress>", lambda e: self.claim_keyboard_focus())
 
+    def _start_keyboard_listener(self):
+        if not pynput_keyboard:
+            return
+
+        def on_press(key):
+            if not getattr(self, 'is_chat_active', True):
+                return
+            try:
+                if hasattr(key, 'char') and key.char is not None:
+                    self.root.after(0, lambda c=key.char: self._on_key_char(c))
+                elif key == pynput_keyboard.Key.space:
+                    self.root.after(0, lambda: self._on_key_char(' '))
+                elif key == pynput_keyboard.Key.backspace:
+                    self.root.after(0, self._on_key_backspace)
+                elif key == pynput_keyboard.Key.delete:
+                    self.root.after(0, self._on_key_delete)
+                elif key == pynput_keyboard.Key.left:
+                    self.root.after(0, lambda: self._move_cursor(-1))
+                elif key == pynput_keyboard.Key.right:
+                    self.root.after(0, lambda: self._move_cursor(1))
+                elif key == pynput_keyboard.Key.enter:
+                    self.root.after(0, self.send_user_command)
+                elif key == pynput_keyboard.Key.esc:
+                    self.root.after(0, lambda: self.entry.delete(0, tk.END))
+            except Exception:
+                pass
+
+        try:
+            listener = pynput_keyboard.Listener(on_press=on_press)
+            listener.daemon = True
+            listener.start()
+        except Exception:
+            pass
+
+    def _on_key_char(self, char):
+        try:
+            self.entry.insert(tk.INSERT, char)
+        except Exception:
+            pass
+
+    def _on_key_backspace(self):
+        try:
+            idx = self.entry.index(tk.INSERT)
+            if idx > 0:
+                self.entry.delete(idx - 1, idx)
+        except Exception:
+            pass
+
+    def _on_key_delete(self):
+        try:
+            idx = self.entry.index(tk.INSERT)
+            self.entry.delete(idx, idx + 1)
+        except Exception:
+            pass
+
+    def _move_cursor(self, offset):
+        try:
+            idx = max(0, self.entry.index(tk.INSERT) + offset)
+            self.entry.icursor(idx)
+        except Exception:
+            pass
+
     def claim_keyboard_focus(self, event=None):
         """Claims focus for Entry widget cleanly and sets hardware X11 input focus."""
         try:
+            self.is_chat_active = True
             self.root.lift()
             self.entry.focus_set()
             wid = self.root.winfo_id()
