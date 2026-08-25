@@ -22,6 +22,11 @@ uvicorn[standard]>=0.28.0
 # Automated PDF Health & Audit Report Generator
 reportlab>=4.0.0
 
+# Desktop GUI & Holographic HUD
+pywebview>=5.0.0
+PyQt6>=6.6.0
+qtpy>=2.4.0
+
 # Testing & HTTP Client
 pytest>=8.0.0
 httpx>=0.27.0
