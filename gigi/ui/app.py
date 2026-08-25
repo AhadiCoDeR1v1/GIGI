@@ -1,7 +1,7 @@
 """
-Project GIGI: Next-Gen Desktop Application Launcher.
-Launches the Iron Man JARVIS Holographic HUD as a dedicated desktop application window,
-with automatic backend daemon initialization and zero-crash browser app window fallbacks.
+Project GIGI: Next-Gen Floating Desktop Overlay Launcher.
+Launches the Iron Man JARVIS Neural Interface as a compact, always-on-top floating corner HUD
+docked on the bottom-right of your Linux Mint screen.
 """
 
 import sys
@@ -26,19 +26,34 @@ def is_port_in_use(port: int, host: str = "127.0.0.1") -> bool:
 def start_server_background():
     """Runs uvicorn backend in background thread if not already running."""
     if not is_port_in_use(API_PORT, API_HOST):
-        print("⚡ [1/2] Initializing GIGI Backend Daemon & SQLite Engine...")
+        print("⚡ [1/3] Initializing GIGI Neural Backend & SQLite Persistence...")
         config = uvicorn.Config(app=app, host=API_HOST, port=API_PORT, log_level="warning")
         server = uvicorn.Server(config)
         t = threading.Thread(target=server.run, daemon=True)
         t.start()
         time.sleep(1.2)
     else:
-        print("⚡ [1/2] GIGI Backend Server already active on port 8000.")
+        print("⚡ [1/3] GIGI Backend Daemon active on port 8000.")
 
-def launch_standalone_app_window(url: str) -> bool:
+def pin_window_always_on_top():
+    """Uses wmctrl to lock the GIGI window as Always-On-Top on Linux Mint."""
+    if shutil.which("wmctrl"):
+        # Retry for 5 seconds until window is found and pinned
+        for _ in range(10):
+            time.sleep(0.5)
+            res = subprocess.run(
+                ["wmctrl", "-r", "GIGI", "-b", "add,above"],
+                stdout=subprocess.DEVNULL,
+                stderr=subprocess.DEVNULL
+            )
+            if res.returncode == 0:
+                print("📌 [3/3] Floating Overlay pinned: ALWAYS-ON-TOP ACTIVE.")
+                break
+
+def launch_floating_overlay_window(url: str) -> bool:
     """
-    Attempts launching a standalone, frameless desktop app window
-    via Chrome/Chromium/Brave/Edge '--app' mode (zero browser tabs or URL bars).
+    Launches a dedicated compact floating corner overlay (width=390, height=560)
+    positioned at the bottom-right corner of the user's Linux Mint desktop.
     """
     browser_candidates = [
         "google-chrome",
@@ -46,31 +61,44 @@ def launch_standalone_app_window(url: str) -> bool:
         "chromium-browser",
         "chromium",
         "brave-browser",
-        "microsoft-edge",
-        "vivaldi"
+        "microsoft-edge"
     ]
     
+    # Calculate bottom-right positioning for 1366x768 or standard screen
+    win_w = 400
+    win_h = 570
+    pos_x = 940
+    pos_y = 140
+
     for b in browser_candidates:
         bin_path = shutil.which(b)
         if bin_path:
             try:
-                print(f"⚡ [2/2] Launching dedicated Desktop App Window via {b}...")
+                print(f"⚡ [2/3] Spawning Floating Neural Overlay via {b} (400x570 at bottom-right)...")
                 subprocess.Popen(
-                    [bin_path, f"--app={url}", "--window-size=1280,820"],
+                    [
+                        bin_path,
+                        f"--app={url}",
+                        f"--window-size={win_w},{win_h}",
+                        f"--window-position={pos_x},{pos_y}",
+                        "--no-first-run",
+                        "--no-default-browser-check"
+                    ],
                     stdout=subprocess.DEVNULL,
                     stderr=subprocess.DEVNULL,
                     start_new_session=True
                 )
+                
+                # Start background thread to pin window above others
+                threading.Thread(target=pin_window_always_on_top, daemon=True).start()
                 return True
             except Exception:
                 continue
     return False
 
 def launch_system_browser(url: str) -> bool:
-    """Launches the default system desktop browser (Firefox/Chrome/XDG)."""
-    print(f"⚡ [2/2] Opening JARVIS Neural Interface in desktop browser ({url})...")
-    
-    # Try xdg-open first on Linux
+    """Fallback if no Chromium-based standalone app mode is detected."""
+    print(f"⚡ [2/3] Opening JARVIS Neural Interface in browser ({url})...")
     if shutil.which("xdg-open"):
         try:
             subprocess.Popen(
@@ -82,33 +110,35 @@ def launch_system_browser(url: str) -> bool:
             return True
         except Exception:
             pass
-
-    # Fallback to python standard webbrowser
     return webbrowser.open(url)
 
 def main():
-    """Master entrypoint: Boots daemon, opens JARVIS HUD, and maintains session."""
+    """Master entrypoint: Boots daemon, docks floating corner HUD, and maintains session."""
     url = f"http://localhost:{API_PORT}/"
-    print("\n========================================================")
-    print(" ⚡ PROJECT GIGI // JARVIS NEURAL OS INTERFACE v1.0")
-    print("========================================================")
+    print("\n" + "="*60)
+    print(" ⚡ PROJECT GIGI // JARVIS NEURAL OS OVERLAY v1.0")
+    print("="*60)
     
     start_server_background()
 
-    # Launch desktop app window
-    if not launch_standalone_app_window(url):
+    # Launch compact floating overlay
+    if not launch_floating_overlay_window(url):
         launch_system_browser(url)
 
-    print("\n✅ JARVIS Interface is LIVE!")
-    print(f"👉 Web HUD: {url}")
-    print(f"👉 Swagger API Docs: {url}docs")
-    print("\n[Press CTRL+C in this terminal to stop GIGI]\n")
+    print("\n" + "-"*60)
+    print("✅ GIGI FLOATING OVERLAY IS LIVE & DOCKED!")
+    print(f"👉 Local Endpoint: {url}")
+    print(f"👉 OpenAPI REST Docs: {url}docs")
+    print("📌 Floating on bottom-right of your screen above all apps.")
+    print("   (You can freely open Chrome, VS Code, or Terminals on the rest of your screen)")
+    print("[Press CTRL+C in this terminal to stop GIGI]")
+    print("-"*60 + "\n")
 
     try:
         while True:
             time.sleep(1)
     except KeyboardInterrupt:
-        print("\n⚡ Shutting down GIGI Systems... Good day, Commander.")
+        print("\n⚡ Shutting down GIGI Overlay... Good day, Commander.")
         sys.exit(0)
 
 if __name__ == "__main__":

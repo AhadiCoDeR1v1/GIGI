@@ -44,7 +44,7 @@ document.addEventListener('DOMContentLoaded', () => {
       const cpu = Math.round(data.cpu_percent);
       if (cpuValText) cpuValText.textContent = `${cpu}%`;
       if (cpuCircle) {
-        const offset = 226 - (226 * cpu) / 100;
+        const offset = 88 - (88 * cpu) / 100;
         cpuCircle.style.strokeDashoffset = offset;
         cpuCircle.style.stroke = cpu > 80 ? '#ef4444' : (cpu > 60 ? '#f59e0b' : '#00f0ff');
       }
@@ -53,25 +53,22 @@ document.addEventListener('DOMContentLoaded', () => {
       const ram = Math.round(data.ram_percent);
       if (ramValText) ramValText.textContent = `${ram}%`;
       if (ramCircle) {
-        const offset = 226 - (226 * ram) / 100;
+        const offset = 88 - (88 * ram) / 100;
         ramCircle.style.strokeDashoffset = offset;
         ramCircle.style.stroke = ram > 85 ? '#ef4444' : (ram > 70 ? '#f59e0b' : '#00f0ff');
       }
 
-      // Update Process List
-      if (processList && data.top_processes) {
-        processList.innerHTML = data.top_processes.map(p => `
-          <div class="proc-item">
-            <span class="proc-name" title="${p.name}"><b>PID ${p.pid}</b> · ${p.name}</span>
-            <span class="proc-mem">${p.rss_mb} MB</span>
-          </div>
-        `).join('');
+      // Update Top Process Ticker
+      const topProcTicker = document.getElementById('topProcTicker');
+      if (topProcTicker && data.top_processes && data.top_processes.length > 0) {
+        const topP = data.top_processes[0];
+        topProcTicker.innerHTML = `🔥 Top: <b>${topP.name}</b> (${topP.rss_mb} MB)`;
       }
 
-      // Update Kernel details if element exists
-      const kernelElem = document.getElementById('kernelInfo');
-      if (kernelElem) {
-        kernelElem.textContent = `${data.cpu_count} CORES · ONLINE`;
+      // Update Status badge
+      const statusElem = document.getElementById('neuralStatus');
+      if (statusElem) {
+        statusElem.textContent = `${data.cpu_count} CORES · ONLINE`;
       }
     } catch (e) {
       console.warn("Telemetry polling error:", e);

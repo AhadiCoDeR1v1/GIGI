@@ -17,164 +17,110 @@
       <div class="brand-section">
         <div class="brand-logo">⚡</div>
         <div>
-          <div class="brand-title">PROJECT GIGI // JARVIS-CORE</div>
-          <div class="brand-subtitle">GENERAL INTELLIGENT GUI & INFRASTRUCTURE ORCHESTRATOR</div>
+          <div class="brand-title">GIGI // JARVIS</div>
+          <div class="brand-subtitle">NEURAL OS OVERLAY</div>
         </div>
       </div>
       <div class="status-badges">
         <div class="hud-badge">
           <div class="badge-pulse"></div>
-          <span>NEURAL LINK: ONLINE</span>
-        </div>
-        <div class="hud-badge">
-          <span id="kernelInfo">POSIX KERNEL · 12 CORES</span>
+          <span id="neuralStatus">ONLINE</span>
         </div>
         <div class="hud-badge">
           <span id="clockText">12:00:00 UTC</span>
         </div>
+        <a href="/docs" target="_blank" class="header-btn" title="Open Swagger API Docs">📖 API</a>
       </div>
     </header>
 
-    <!-- Main 3-Column Holographic HUD Grid -->
-    <main class="hud-grid">
+    <!-- Mini Hardware Telemetry Ribbon -->
+    <section class="telemetry-ribbon">
+      <div class="mini-gauges">
+        <!-- Mini CPU -->
+        <div class="mini-gauge-item" title="CPU Utilization">
+          <div class="mini-circular">
+            <svg viewBox="0 0 32 32">
+              <circle class="mini-bg" cx="16" cy="16" r="14"></circle>
+              <circle id="cpuCircle" class="mini-val" cx="16" cy="16" r="14"></circle>
+            </svg>
+          </div>
+          <div>CPU <span id="cpuValText" class="mini-pct">0%</span></div>
+        </div>
+
+        <!-- Mini RAM -->
+        <div class="mini-gauge-item" title="RAM Utilization">
+          <div class="mini-circular">
+            <svg viewBox="0 0 32 32">
+              <circle class="mini-bg" cx="16" cy="16" r="14"></circle>
+              <circle id="ramCircle" class="mini-val" cx="16" cy="16" r="14"></circle>
+            </svg>
+          </div>
+          <div>RAM <span id="ramValText" class="mini-pct">0%</span></div>
+        </div>
+      </div>
+
+      <!-- Top Resource Process Ticker -->
+      <div id="topProcTicker" class="top-proc-ticker">
+        Scanning processes...
+      </div>
+    </section>
+
+    <!-- Quick Action Protocol Chips -->
+    <nav class="protocol-chips">
+      <button id="protoDiag" class="protocol-chip">
+        <span>🔍</span>
+        <span>Memory Scan</span>
+      </button>
+      <button id="protoPdf" class="protocol-chip">
+        <span>📄</span>
+        <span>Compile PDF</span>
+      </button>
+      <button id="protoApp" class="protocol-chip">
+        <span>🚀</span>
+        <span>Launch Chrome</span>
+      </button>
+      <button id="protoTripwire" class="protocol-chip danger">
+        <span>🛡️</span>
+        <span>Test Tripwire</span>
+      </button>
+    </nav>
+
+    <!-- Center Neural Command Console & Chat Area -->
+    <main class="main-console-area">
       
-      <!-- LEFT WING: Live OS Hardware Telemetry -->
-      <section class="hud-card telemetry-wing">
-        <div class="card-header">
-          <div class="card-title">📊 HARDWARE TELEMETRY</div>
-          <div class="hud-badge" style="font-size: 9px;">LIVE 2.0s</div>
-        </div>
-
-        <!-- Radial Gauges -->
-        <div class="gauge-row">
-          <!-- CPU Gauge -->
-          <div class="gauge-box">
-            <div class="circular-gauge">
-              <svg viewBox="0 0 80 80">
-                <circle class="gauge-bg" cx="40" cy="40" r="36"></circle>
-                <circle id="cpuCircle" class="gauge-val" cx="40" cy="40" r="36"></circle>
-              </svg>
-              <div id="cpuValText" class="gauge-label">0%</div>
-            </div>
-            <div class="gauge-name">CPU UTILIZATION</div>
-          </div>
-
-          <!-- RAM Gauge -->
-          <div class="gauge-box">
-            <div class="circular-gauge">
-              <svg viewBox="0 0 80 80">
-                <circle class="gauge-bg" cx="40" cy="40" r="36"></circle>
-                <circle id="ramCircle" class="gauge-val" cx="40" cy="40" r="36"></circle>
-              </svg>
-              <div id="ramValText" class="gauge-label">0%</div>
-            </div>
-            <div class="gauge-name">RAM UTILIZATION</div>
-          </div>
-        </div>
-
-        <!-- Top Processes Table -->
-        <div class="card-header" style="margin-top: 10px;">
-          <div class="card-title">⚙️ TOP RESOURCE CONSUMERS</div>
-        </div>
-        <div id="processList" class="process-list">
-          <div class="proc-item"><span class="proc-name">Scanning OS processes...</span></div>
-        </div>
-
-        <!-- Hardware Baseline Specs -->
-        <div style="margin-top: auto; padding-top: 12px; border-top: 1px solid rgba(0,240,255,0.15); font-size: 10px; font-family: var(--font-mono); color: var(--text-secondary);">
-          <div>🛡️ SECURITY: LAYER 3 TRIPWIRES ACTIVE</div>
-          <div>💾 PERSISTENCE: SQLITE SURVIVES REBOOTS</div>
-        </div>
-      </section>
-
-      <!-- CENTER WING: Core Console & Arc Reactor -->
-      <section class="hud-card center-wing">
-        
-        <!-- Arc Reactor Holographic Banner -->
-        <div class="arc-reactor-banner">
+      <!-- Mini Core & Audio Visualizer Status Strip -->
+      <div class="mini-core-bar">
+        <div class="core-anim-wrapper">
           <canvas id="arcReactorCanvas"></canvas>
-          <div id="coreStateBadge" class="core-state-badge">CORE: IDLE</div>
+          <span id="coreStateBadge" class="core-state-text">CORE: IDLE</span>
         </div>
-
-        <!-- Neural Audio Waveform Canvas -->
         <canvas id="audioVisualizerCanvas"></canvas>
+      </div>
 
-        <!-- Interactive Holographic Chat Stream -->
-        <div id="chatConsole" class="chat-console">
-          <div class="chat-bubble assistant">
-            <div class="bubble-sender">[GIGI // JARVIS-CORE]</div>
-            <div class="bubble-content">
-              Good day, Commander. GIGI systems are fully online and synced with your native Linux environment.
-              Pre-execution Layer 3 security tripwires and real-time hardware telemetry are active. How may I assist your engineering workflow?
-            </div>
+      <!-- Interactive Holographic Chat Feed -->
+      <div id="chatConsole" class="chat-console">
+        <div class="chat-bubble assistant">
+          <div class="bubble-sender">[GIGI // JARVIS-CORE]</div>
+          <div class="bubble-content">
+            Systems online. Floating overlay is active above your Linux desktop. Ready for commands.
           </div>
         </div>
+      </div>
 
-        <!-- Command Input Console -->
-        <div class="input-dock">
-          <input 
-            type="text" 
-            id="commandInput" 
-            class="hud-input" 
-            placeholder="Type a command (e.g., 'What is consuming memory?', 'Generate health PDF report')..."
-            autocomplete="off"
-          />
-          <button id="sendBtn" class="hud-btn">
-            <span>TRANSMIT</span>
-            <span>⚡</span>
-          </button>
-        </div>
-      </section>
-
-      <!-- RIGHT WING: Security Protocols & Tool Audit -->
-      <section class="hud-card security-wing">
-        <div class="card-header">
-          <div class="card-title">⚡ QUICK PROTOCOLS</div>
-        </div>
-
-        <!-- Action Protocol Buttons -->
-        <div class="protocol-grid">
-          <button id="protoDiag" class="protocol-btn">
-            <span style="font-size: 14px;">🔍</span>
-            <span>MEMORY SCAN</span>
-          </button>
-          <button id="protoPdf" class="protocol-btn">
-            <span style="font-size: 14px;">📄</span>
-            <span>COMPILE PDF</span>
-          </button>
-          <button id="protoApp" class="protocol-btn">
-            <span style="font-size: 14px;">🚀</span>
-            <span>LAUNCH CHROME</span>
-          </button>
-          <button id="protoTripwire" class="protocol-btn danger">
-            <span style="font-size: 14px;">🛡️</span>
-            <span>TEST TRIPWIRE</span>
-          </button>
-        </div>
-
-        <!-- Tool Audit Stream -->
-        <div class="card-header">
-          <div class="card-title">🛡️ SECURITY & AUDIT FEED</div>
-          <div class="hud-badge" style="font-size: 9px;">0.01s GATE</div>
-        </div>
-        <div id="auditStream" class="audit-stream">
-          <div class="audit-card">
-            <div class="audit-header">
-              <span>INITIALIZING</span>
-              <span style="color: #10b981; font-weight: bold;">STANDBY</span>
-            </div>
-            <div class="audit-action">Layer 3 Guardrails Loaded</div>
-          </div>
-        </div>
-
-        <!-- Open API Docs Link -->
-        <div style="margin-top: auto; padding-top: 10px; border-top: 1px solid rgba(0,240,255,0.15); text-align: center;">
-          <a href="/docs" target="_blank" style="color: var(--text-cyan); font-size: 11px; font-family: var(--font-mono); text-decoration: none;">
-            📖 OPEN SWAGGER REST API DOCS ↗
-          </a>
-        </div>
-      </section>
-
+      <!-- Command Input Console -->
+      <div class="input-dock">
+        <input 
+          type="text" 
+          id="commandInput" 
+          class="hud-input" 
+          placeholder="Command GIGI (e.g., 'What is consuming RAM?')..."
+          autocomplete="off"
+        />
+        <button id="sendBtn" class="hud-btn">
+          <span>TRANSMIT</span>
+          <span>⚡</span>
+        </button>
+      </div>
     </main>
 
   </div>

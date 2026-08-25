@@ -20,14 +20,14 @@ def test_root_route_serves_jarvis_ui(client):
     response = client.get("/")
     assert response.status_code == 200
     assert "text/html" in response.headers["content-type"]
-    assert "PROJECT GIGI // JARVIS-CORE" in response.text
+    assert "GIGI // JARVIS" in response.text
     assert "arcReactorCanvas" in response.text
 
 def test_ui_route_alias(client):
     response = client.get("/ui")
     assert response.status_code == 200
     assert "text/html" in response.headers["content-type"]
-    assert "PROJECT GIGI // JARVIS-CORE" in response.text
+    assert "GIGI // JARVIS" in response.text
 
 def test_static_css_assets_accessible(client):
     response = client.get("/static/css/jarvis.css")
