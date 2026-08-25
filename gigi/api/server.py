@@ -3,9 +3,12 @@ FastAPI Server Application for Project GIGI.
 Provides high-performance ASGI REST endpoints and interactive Swagger OpenAPI documentation.
 """
 
+from pathlib import Path
 from contextlib import asynccontextmanager
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.staticfiles import StaticFiles
+from fastapi.responses import FileResponse
 import uvicorn
 
 from gigi.config import API_HOST, API_PORT
@@ -43,7 +46,17 @@ def create_app() -> FastAPI:
         allow_headers=["*"],
     )
 
-    # Mount routes
+    # Mount UI Static Assets
+    ui_static_dir = Path(__file__).resolve().parent.parent / "ui" / "static"
+    if ui_static_dir.exists():
+        app.mount("/static", StaticFiles(directory=str(ui_static_dir)), name="static")
+
+        @app.get("/", include_in_schema=False)
+        @app.get("/ui", include_in_schema=False)
+        def serve_ui():
+            return FileResponse(str(ui_static_dir / "index.html"))
+
+    # Mount API routes
     app.include_router(router)
 
     return app
