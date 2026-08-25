@@ -20,8 +20,12 @@ import tkinter as tk
 import psutil
 try:
     from pynput import keyboard as pynput_keyboard
-except ImportError:
+    from Xlib import display as xlib_display, XK as xlib_XK
+    _xlib_disp = xlib_display.Display()
+except Exception:
     pynput_keyboard = None
+    _xlib_disp = None
+    xlib_XK = None
 
 from gigi.config import API_HOST, API_PORT, DEFAULT_MODEL
 import uvicorn
@@ -685,22 +689,43 @@ class GigiDesktopHud:
             if not getattr(self, 'is_chat_active', True):
                 return
             try:
+                # 1. Direct char
                 if hasattr(key, 'char') and key.char is not None:
                     self.root.after(0, lambda c=key.char: self._on_key_char(c))
-                elif key == pynput_keyboard.Key.space:
+                    return
+
+                # 2. Common special keys
+                if key == pynput_keyboard.Key.space:
                     self.root.after(0, lambda: self._on_key_char(' '))
+                    return
                 elif key == pynput_keyboard.Key.backspace:
                     self.root.after(0, self._on_key_backspace)
+                    return
                 elif key == pynput_keyboard.Key.delete:
                     self.root.after(0, self._on_key_delete)
+                    return
                 elif key == pynput_keyboard.Key.left:
                     self.root.after(0, lambda: self._move_cursor(-1))
+                    return
                 elif key == pynput_keyboard.Key.right:
                     self.root.after(0, lambda: self._move_cursor(1))
+                    return
                 elif key == pynput_keyboard.Key.enter:
                     self.root.after(0, self.send_user_command)
+                    return
                 elif key == pynput_keyboard.Key.esc:
                     self.root.after(0, lambda: self.entry.delete(0, tk.END))
+                    return
+
+                # 3. Linux X11 virtual keycode (vk) via Xlib keysym resolution
+                if hasattr(key, 'vk') and key.vk is not None and _xlib_disp and xlib_XK:
+                    try:
+                        ks = _xlib_disp.keycode_to_keysym(key.vk, 0)
+                        ch = xlib_XK.keysym_to_string(ks)
+                        if ch and len(ch) == 1:
+                            self.root.after(0, lambda c=ch: self._on_key_char(c))
+                    except Exception:
+                        pass
             except Exception:
                 pass
 
