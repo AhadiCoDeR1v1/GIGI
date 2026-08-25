@@ -448,14 +448,14 @@ class GigiDesktopHud:
     # =================================================================
     def _init_top_right_response_box(self):
         self.resp_win = tk.Toplevel(self.root)
-        self.resp_win.title("GIGI Response")
+        self.resp_win.title("⚡ GIGI INTELLIGENCE // REAL-TIME HUD RESPONSE ⚡")
         self.resp_win.attributes('-topmost', True)
         try:
             self.resp_win.attributes('-alpha', 0.95)
         except Exception:
             pass
 
-        self.resp_w = 420
+        self.resp_w = 430
         self.resp_x = max(10, self.screen_w - self.resp_w - 20)
         self.resp_y = 42
         self.resp_win.geometry(f"{self.resp_w}x100+{self.resp_x}+{self.resp_y}")
@@ -476,18 +476,27 @@ class GigiDesktopHud:
         )
         self.resp_frame.pack(fill=tk.BOTH, expand=True, padx=1, pady=1)
 
-        # Header: ⚡ GIGI // HUD INTELLIGENCE & ✕ Close
+        # Header: ⚡ GIGI INTELLIGENCE // ACTIVE RESPONSE & ✕ Close
         self.resp_header = tk.Frame(self.resp_frame, bg=self.c_card, height=26)
         self.resp_header.pack(fill=tk.X, padx=2, pady=2)
 
         self.resp_title = tk.Label(
             self.resp_header,
-            text="⚡ GIGI // HUD INTELLIGENCE",
+            text="⚡ GIGI INTELLIGENCE // ACTIVE RESPONSE",
             font=("Helvetica", 7, "bold"),
             fg=self.c_cyan,
             bg=self.c_card
         )
         self.resp_title.pack(side=tk.LEFT, padx=6)
+
+        self.resp_status = tk.Label(
+            self.resp_header,
+            text="● STREAMING READY",
+            font=("Helvetica", 6, "bold"),
+            fg=self.c_green,
+            bg=self.c_card
+        )
+        self.resp_status.pack(side=tk.LEFT, padx=4)
 
         self.resp_close_btn = tk.Button(
             self.resp_header,
@@ -565,11 +574,11 @@ class GigiDesktopHud:
     # =================================================================
     def _init_bottom_chat_bar(self):
         self.bar_w = 480
-        self.bar_h = 46
+        self.bar_h = 62
         self.bar_x = max(10, self.screen_w - self.bar_w - 20)
-        self.bar_y = max(10, self.screen_h - self.bar_h - 55)
+        self.bar_y = max(10, self.screen_h - self.bar_h - 45)
 
-        self.root.title("GIGI")
+        self.root.title("⚡ GIGI CORE // INTERACTIVE PROMPT HUD ⚡")
         self.root.attributes('-topmost', True)
         try:
             self.root.attributes('-alpha', 0.95)
@@ -583,27 +592,51 @@ class GigiDesktopHud:
         make_frameless_managed(self.root)
 
         # Outer Frame with Neon Cyan Border
-        self.bar_frame = tk.Frame(
+        self.bar_outer = tk.Frame(
             self.root,
             bg=self.c_bg,
             highlightbackground=self.c_cyan,
             highlightthickness=1,
-            padx=2,
-            pady=2
+            padx=1,
+            pady=1
         )
-        self.bar_frame.pack(fill=tk.BOTH, expand=True)
+        self.bar_outer.pack(fill=tk.BOTH, expand=True)
+
+        # Top micro-header
+        self.bar_top = tk.Frame(self.bar_outer, bg=self.c_card, height=18)
+        self.bar_top.pack(fill=tk.X, padx=1, pady=(1, 2))
+
+        self.bar_lbl1 = tk.Label(
+            self.bar_top,
+            text="⚡ GIGI NEURAL LINK",
+            font=("Helvetica", 6, "bold"),
+            fg=self.c_cyan,
+            bg=self.c_card
+        )
+        self.bar_lbl1.pack(side=tk.LEFT, padx=6)
+
+        self.bar_lbl2 = tk.Label(
+            self.bar_top,
+            text="● ONLINE // READY",
+            font=("Helvetica", 6, "bold"),
+            fg=self.c_green,
+            bg=self.c_card
+        )
+        self.bar_lbl2.pack(side=tk.RIGHT, padx=6)
+
+        # Bottom Input Row
+        self.bar_frame = tk.Frame(self.bar_outer, bg=self.c_bg)
+        self.bar_frame.pack(fill=tk.BOTH, expand=True, padx=2, pady=(0, 2))
 
         # Holographic Badge
         self.bar_icon = tk.Label(
             self.bar_frame,
-            text="⚡ GIGI",
-            font=("Helvetica", 8, "bold"),
+            text="❯_",
+            font=("Helvetica", 9, "bold"),
             fg=self.c_cyan,
-            bg=self.c_card,
-            padx=6,
-            pady=3
+            bg=self.c_bg
         )
-        self.bar_icon.pack(side=tk.LEFT, padx=(4, 6))
+        self.bar_icon.pack(side=tk.LEFT, padx=(4, 4))
 
         # Main Entry (Always focused, dark cyberpunk input)
         self.entry = tk.Entry(
@@ -617,7 +650,7 @@ class GigiDesktopHud:
             highlightthickness=1,
             highlightbackground="#1e293b"
         )
-        self.entry.pack(side=tk.LEFT, fill=tk.X, expand=True, padx=2, ipady=4)
+        self.entry.pack(side=tk.LEFT, fill=tk.X, expand=True, padx=2, ipady=3)
         self.entry.bind("<Return>", lambda e: self.send_user_command())
 
         # Glowing Send Button
@@ -632,7 +665,7 @@ class GigiDesktopHud:
             bd=0,
             cursor="hand2",
             padx=12,
-            pady=4,
+            pady=3,
             command=self.send_user_command
         )
         self.send_btn.pack(side=tk.RIGHT, padx=(6, 4))
@@ -640,7 +673,7 @@ class GigiDesktopHud:
         self.send_btn.bind("<ButtonPress>", lambda e: self.send_user_command())
 
         # Direct Click & Focus Claims
-        for target in (self.root, self.bar_frame, self.entry, self.bar_icon):
+        for target in (self.root, self.bar_outer, self.bar_top, self.bar_frame, self.entry, self.bar_icon, self.bar_lbl1, self.bar_lbl2):
             target.bind("<Button-1>", lambda e: self.claim_keyboard_focus())
 
     def claim_keyboard_focus(self, event=None):
