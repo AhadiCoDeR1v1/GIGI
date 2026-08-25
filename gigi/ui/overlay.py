@@ -448,7 +448,8 @@ class GigiDesktopHud:
     # =================================================================
     def _init_top_right_response_box(self):
         self.resp_win = tk.Toplevel(self.root)
-        self.resp_win.title("⚡ GIGI INTELLIGENCE // REAL-TIME HUD RESPONSE ⚡")
+        self.resp_win.title("GIGI Response")
+        self.resp_win.overrideredirect(True)
         self.resp_win.attributes('-topmost', True)
         try:
             self.resp_win.attributes('-alpha', 0.95)
@@ -460,9 +461,6 @@ class GigiDesktopHud:
         self.resp_y = 42
         self.resp_win.geometry(f"{self.resp_w}x100+{self.resp_x}+{self.resp_y}")
         self.resp_win.configure(bg=self.c_bg)
-
-        # Apply native Motif frameless hint: keeps 100% OS keyboard focus with zero titlebar
-        make_frameless_managed(self.resp_win)
 
         # Start hidden until response arrives
         self.resp_win.withdraw()
@@ -578,7 +576,7 @@ class GigiDesktopHud:
         self.bar_x = max(10, self.screen_w - self.bar_w - 20)
         self.bar_y = max(10, self.screen_h - self.bar_h - 45)
 
-        self.root.title("⚡ GIGI CORE // INTERACTIVE PROMPT HUD ⚡")
+        self.root.overrideredirect(True)
         self.root.attributes('-topmost', True)
         try:
             self.root.attributes('-alpha', 0.95)
@@ -587,9 +585,6 @@ class GigiDesktopHud:
 
         self.root.geometry(f"{self.bar_w}x{self.bar_h}+{self.bar_x}+{self.bar_y}")
         self.root.configure(bg=self.c_bg)
-
-        # Apply native Motif frameless hint: keeps 100% OS keyboard focus with zero titlebar
-        make_frameless_managed(self.root)
 
         # Outer Frame with Neon Cyan Border
         self.bar_outer = tk.Frame(
@@ -675,12 +670,16 @@ class GigiDesktopHud:
         # Direct Click & Focus Claims
         for target in (self.root, self.bar_outer, self.bar_top, self.bar_frame, self.entry, self.bar_icon, self.bar_lbl1, self.bar_lbl2):
             target.bind("<Button-1>", lambda e: self.claim_keyboard_focus())
+            target.bind("<ButtonPress>", lambda e: self.claim_keyboard_focus())
 
     def claim_keyboard_focus(self, event=None):
-        """Claims focus for Entry widget cleanly."""
+        """Claims focus for Entry widget cleanly and sets hardware X11 input focus."""
         try:
             self.root.lift()
             self.entry.focus_set()
+            wid = self.root.winfo_id()
+            if wid:
+                set_x11_input_focus(wid)
         except Exception:
             pass
 
