@@ -35,6 +35,17 @@ from gigi.reports.generator import GigiReportGenerator
 
 IPC_PORT = 28765
 
+X11_SYMBOL_MAP = {
+    'space': ' ', 'period': '.', 'comma': ',', 'question': '?',
+    'slash': '/', 'backslash': '\\', 'minus': '-', 'underscore': '_',
+    'equal': '=', 'plus': '+', 'colon': ':', 'semicolon': ';',
+    'exclam': '!', 'at': '@', 'numbersign': '#', 'dollar': '$',
+    'percent': '%', 'asciicircum': '^', 'ampersand': '&', 'asterisk': '*',
+    'parenleft': '(', 'parenright': ')', 'bracketleft': '[', 'bracketright': ']',
+    'braceleft': '{', 'braceright': '}', 'apostrophe': "'", 'quotedbl': '"',
+    'grave': '`', 'asciitilde': '~', 'less': '<', 'greater': '>', 'bar': '|'
+}
+
 def make_frameless_managed(window):
     """Removes window titlebar and system decorations via native X11 Motif hints while retaining full OS keyboard focus."""
     try:
@@ -685,20 +696,17 @@ class GigiDesktopHud:
         if not pynput_keyboard:
             return
 
+        self.is_shift_pressed = False
+
         def on_press(key):
-            if not getattr(self, 'is_chat_active', True):
-                return
             try:
-                # 1. Direct char
-                if hasattr(key, 'char') and key.char is not None:
-                    self.root.after(0, lambda c=key.char: self._on_key_char(c))
+                # Track shift keys
+                if key in (pynput_keyboard.Key.shift, pynput_keyboard.Key.shift_r, pynput_keyboard.Key.shift_l):
+                    self.is_shift_pressed = True
                     return
 
-                # 2. Common special keys
-                if key == pynput_keyboard.Key.space:
-                    self.root.after(0, lambda: self._on_key_char(' '))
-                    return
-                elif key == pynput_keyboard.Key.backspace:
+                # Common navigation / editing keys
+                if key == pynput_keyboard.Key.backspace:
                     self.root.after(0, self._on_key_backspace)
                     return
                 elif key == pynput_keyboard.Key.delete:
@@ -716,21 +724,38 @@ class GigiDesktopHud:
                 elif key == pynput_keyboard.Key.esc:
                     self.root.after(0, lambda: self.entry.delete(0, tk.END))
                     return
+                elif key == pynput_keyboard.Key.space:
+                    self.root.after(0, lambda: self._on_key_char(' '))
+                    return
 
-                # 3. Linux X11 virtual keycode (vk) via Xlib keysym resolution
+                # Direct char property
+                if hasattr(key, 'char') and key.char is not None:
+                    self.root.after(0, lambda c=key.char: self._on_key_char(c))
+                    return
+
+                # Linux X11 virtual keycode (vk) via Xlib keysym resolution
                 if hasattr(key, 'vk') and key.vk is not None and _xlib_disp and xlib_XK:
                     try:
-                        ks = _xlib_disp.keycode_to_keysym(key.vk, 0)
-                        ch = xlib_XK.keysym_to_string(ks)
-                        if ch and len(ch) == 1:
-                            self.root.after(0, lambda c=ch: self._on_key_char(c))
+                        shift_idx = 1 if getattr(self, 'is_shift_pressed', False) else 0
+                        ks = _xlib_disp.keycode_to_keysym(key.vk, shift_idx)
+                        s = xlib_XK.keysym_to_string(ks)
+                        if s:
+                            if len(s) == 1:
+                                self.root.after(0, lambda c=s: self._on_key_char(c))
+                            elif s in X11_SYMBOL_MAP:
+                                resolved = X11_SYMBOL_MAP[s]
+                                self.root.after(0, lambda c=resolved: self._on_key_char(c))
                     except Exception:
                         pass
             except Exception:
                 pass
 
+        def on_release(key):
+            if key in (pynput_keyboard.Key.shift, pynput_keyboard.Key.shift_r, pynput_keyboard.Key.shift_l):
+                self.is_shift_pressed = False
+
         try:
-            listener = pynput_keyboard.Listener(on_press=on_press)
+            listener = pynput_keyboard.Listener(on_press=on_press, on_release=on_release)
             listener.daemon = True
             listener.start()
         except Exception:
