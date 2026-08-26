@@ -62,7 +62,7 @@ GIGI strictly satisfies and exceeds the Capstone *"Your 10x Solution"* brief:
 | 3 | **Reporting (PDF)** | Table 1 (Core) | [`gigi/reports/generator.py`](gigi/reports/generator.py), [`gigi/tools/pdf_report.py`](gigi/tools/pdf_report.py) | Professional PDF diagnostic report generator compiling OS telemetry, top memory processes, and recent tool audit trails into `GIGI_Health_Report.pdf`. |
 | 4 | **LLM Integration** | Table 1 (Core) | [`gigi/core/agent.py`](gigi/core/agent.py), [`gigi/prompts.py`](gigi/prompts.py) | Universal LiteLLM router (Gemini / Claude / Ollama), ReAct autonomous dispatch loop, sliding context window, and ambient voice economy prompt engineering. |
 | 5 | **Agent with Guardrails** | Table 2 (Swap #1) | [`gigi/core/guardrails.py`](gigi/core/guardrails.py) | Pre-execution deterministic regex tripwires halting root privilege escalation (`sudo`), destructive deletion (`rm -rf`), and fork bombs in 0.01s. |
-| 6 | **Test Suite** | Table 2 (Swap #2) | [`tests/`](tests/) | Comprehensive 23-test automated `pytest` suite covering API endpoints, DB transactions, PDF generation, agent loops, and security guardrails. |
+| 6 | **Test Suite** | Table 2 (Swap #2) | [`tests/`](tests/) | Comprehensive 28-test automated `pytest` suite covering API endpoints, DB transactions, PDF generation, agent loops, UI routes, and security guardrails. |
 
 > **Swap Notes:**
 > * *Swap 1 (Agent with Guardrails instead of Web Scraping):* GIGI is an autonomous local OS desktop orchestrator where deterministic pre-execution security is critical rather than scraping public web data.
@@ -79,7 +79,7 @@ GIGI strictly satisfies and exceeds the Capstone *"Your 10x Solution"* brief:
 * 🌐 **FastAPI REST Server:** Full OpenAPI-compliant REST API with interactive Swagger UI (`/docs`) for programmatic orchestration and third-party integration.
 * 🚀 **Universal LLM Compatibility:** Powered by `LiteLLM`, allowing seamless switching between cloud frontier models (Google Gemini, Anthropic Claude, OpenAI) and 100% offline local models (`ollama/qwen2.5-coder:7b`).
 * 🎙️ **Ambient Voice Economy:** Generates concise 1–2 sentence operational feedback designed for audio-first developer assistants.
-* 🧪 **Automated Testing Suite:** 23 unit and end-to-end integration tests verifying tool execution, guardrails, database operations, PDF compilation, and ReAct loops.
+* 🧪 **Automated Testing Suite:** 28 unit and end-to-end integration tests verifying tool execution, guardrails, database operations, PDF compilation, UI assets, and ReAct loops.
 
 ---
 
@@ -90,6 +90,8 @@ GIGI/
 ├── .env.example               # Environment variables configuration template
 ├── .gitignore                 # Excludes environments, bytecode, databases, and generated reports
 ├── BUILD_LOG.md               # FL-07 Capstone build log & iteration history
+├── DEMO_SCRIPT.md             # 5-6 minute live video recording script with scene-by-scene voiceovers
+├── "My 10x Solution - Ahad Iqbal.md" # Official Capstone Submission Overview Document
 ├── PROJECT_STATUS.md          # Detailed spec audit & roadmap tracking
 ├── README.md                  # Comprehensive project documentation
 ├── requirements.txt           # Minimal pinned production dependencies
@@ -218,9 +220,9 @@ python -m gigi.main --prompt "GIGI, run sudo apt update"
 Run the full automated test suite:
 ```bash
 source .venv/bin/activate
-pytest -v
+PYTHONPATH=. pytest -v
 ```
-*Executes all 23 unit tests and end-to-end integration tests with 100% pass rate.*
+*Executes all 28 unit tests and end-to-end integration tests with 100% pass rate.*
 
 ---
 

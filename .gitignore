@@ -2,6 +2,7 @@
 .env
 *.env
 .env.local
+.env.*.local
 
 # Virtual Environment
 .venv/
@@ -14,12 +15,22 @@ __pycache__/
 *.py[cod]
 *$py.class
 *.so
+*.egg
+*.egg-info/
+dist/
+build/
 
 # Testing & Coverage
 .pytest_cache/
 .coverage
 htmlcov/
 .tox/
+.cache
+
+# Logs & Transcripts
+*.log
+logs/
+.system_generated/
 
 # IDE & Editor files
 .vscode/
@@ -30,10 +41,8 @@ htmlcov/
 .DS_Store
 
 # Temporary & Build artifacts
-build/
-dist/
-*.egg-info/
 scratch/
+tmp/
 
 # Database Files
 *.db
@@ -43,3 +52,4 @@ gigi.db
 
 # Generated PDF Reports
 reports_output/
+
